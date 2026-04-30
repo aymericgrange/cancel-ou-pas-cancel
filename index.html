@@ -158,6 +158,11 @@
       text-shadow: 0 0 40px rgba(255, 45, 85, 0.4);
     }
 
+    .verdict.safe .word {
+      color: #2dd47e;
+      text-shadow: 0 0 40px rgba(45, 212, 126, 0.4);
+    }
+
     .verdict .tagline {
       color: #ff2d55;
       font-weight: 700;
@@ -165,6 +170,26 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       opacity: 0.8;
+    }
+
+    .verdict.safe .tagline {
+      color: #2dd47e;
+    }
+
+    .verdict .reason {
+      color: #bbb;
+      font-size: 1rem;
+      line-height: 1.5;
+      max-width: 520px;
+      margin-top: 8px;
+      font-weight: 400;
+    }
+
+    .error {
+      color: #ff8b8b;
+      font-size: 0.95rem;
+      max-width: 480px;
+      animation: fadeIn 0.3s ease;
     }
 
     @keyframes fadeIn {
@@ -235,22 +260,47 @@
     const input = document.getElementById('nameInput');
     const resultArea = document.getElementById('resultArea');
 
+    const THINKING_LABELS = [
+      'Consultation du dossier...',
+      'Lecture des archives...',
+      'Analyse des polémiques...',
+      'Vérification des sources...',
+      'Délibération en cours...'
+    ];
+
     function showThinking() {
+      const label = THINKING_LABELS[Math.floor(Math.random() * THINKING_LABELS.length)];
       resultArea.innerHTML = `
         <div class="thinking">
           <div class="spinner"></div>
-          <div class="label">Analyse en cours...</div>
+          <div class="label">${label}</div>
         </div>
       `;
     }
 
-    function showVerdict(name) {
+    function showVerdict(name, verdict, reason) {
+      const isCancel = verdict === 'cancel';
+      const word = isCancel ? 'CANCEL' : 'PAS CANCEL';
+      const tagline = isCancel ? 'Verdict sans appel' : 'Tribunal clément';
+      const safeClass = isCancel ? '' : ' safe';
+
       resultArea.innerHTML = `
-        <div class="verdict">
+        <div class="verdict${safeClass}">
           <div class="name">${escapeHtml(name)}</div>
-          <div class="word">CANCEL</div>
-          <div class="tagline">Verdict sans appel</div>
+          <div class="word">${word}</div>
+          <div class="tagline">${tagline}</div>
+          <div class="reason">${escapeHtml(reason)}</div>
           <button class="reset" id="resetBtn">Juger quelqu'un d'autre</button>
+        </div>
+      `;
+      document.getElementById('resetBtn').addEventListener('click', reset);
+    }
+
+    function showError(msg) {
+      resultArea.innerHTML = `
+        <div class="error">
+          <p>${escapeHtml(msg)}</p>
+          <button class="reset" id="resetBtn" style="margin-top:16px">Réessayer</button>
         </div>
       `;
       document.getElementById('resetBtn').addEventListener('click', reset);
@@ -269,15 +319,26 @@
       return div.innerHTML;
     }
 
-    function judge() {
+    async function judge() {
       const name = input.value.trim();
       if (!name) return;
 
       input.disabled = true;
       showThinking();
 
-      const delay = 1800 + Math.random() * 1400;
-      setTimeout(() => showVerdict(name), delay);
+      try {
+        const response = await fetch(`/api/judge?name=${encodeURIComponent(name)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          showError(data.error || 'Le tribunal est en panne, réessaie plus tard.');
+          return;
+        }
+
+        showVerdict(name, data.verdict, data.reason);
+      } catch (err) {
+        showError('Connexion impossible au tribunal. Réessaie.');
+      }
     }
 
     input.addEventListener('keydown', (e) => {
