@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cancel ou pas cancel ?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    h1 {
+      font-weight: 900;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    h1 .q { color: #ff2d55; }
+
+    .subtitle {
+      color: #888;
+      font-size: 1rem;
+      margin-top: -16px;
+    }
+
+    .search {
+      width: 100%;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 22px 28px;
+      font-size: 1.2rem;
+      font-family: inherit;
+      font-weight: 600;
+      background: #161616;
+      color: #fff;
+      border: 2px solid #262626;
+      border-radius: 9999px;
+      outline: none;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .search input::placeholder { color: #555; }
+
+    .search input:focus {
+      border-color: #ff2d55;
+    }
+
+    .search input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      color: #555;
+      font-size: 0.85rem;
+    }
+
+    .hint kbd {
+      background: #1f1f1f;
+      border: 1px solid #2e2e2e;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+
+    .result-area {
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid #1f1f1f;
+      border-top-color: #ff2d55;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .thinking {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .thinking .label {
+      color: #888;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .verdict {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: stamp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .verdict .name {
+      color: #888;
+      font-size: 1rem;
+      font-weight: 500;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .verdict .word {
+      font-weight: 900;
+      font-size: clamp(4rem, 16vw, 9rem);
+      letter-spacing: -0.06em;
+      color: #ff2d55;
+      line-height: 1;
+      text-shadow: 0 0 40px rgba(255, 45, 85, 0.4);
+    }
+
+    .verdict .tagline {
+      color: #ff2d55;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes stamp {
+      0% { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+      60% { transform: scale(1.1) rotate(-3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+    }
+
+    .reset {
+      margin-top: 24px;
+      background: transparent;
+      color: #888;
+      border: 1px solid #2e2e2e;
+      padding: 10px 24px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reset:hover {
+      color: #fff;
+      border-color: #555;
+      transform: scale(0.99);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #333;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <h1>Cancel ou pas cancel<span class="q">?</span></h1>
+    <p class="subtitle">Le tribunal le plus impartial d'internet.</p>
+
+    <div class="search">
+      <input
+        id="nameInput"
+        type="text"
+        placeholder="Tape un nom..."
+        autocomplete="off"
+        autofocus
+      >
+    </div>
+
+    <p class="hint">Appuie sur <kbd>Entrée</kbd> pour rendre le verdict</p>
+
+    <div id="resultArea" class="result-area"></div>
+  </main>
+
+  <footer>Aucune célébrité n'a été blessée pendant la fabrication de ce site.</footer>
+
+  <script>
+    const input = document.getElementById('nameInput');
+    const resultArea = document.getElementById('resultArea');
+
+    function showThinking() {
+      resultArea.innerHTML = `
+        <div class="thinking">
+          <div class="spinner"></div>
+          <div class="label">Analyse en cours...</div>
+        </div>
+      `;
+    }
+
+    function showVerdict(name) {
+      resultArea.innerHTML = `
+        <div class="verdict">
+          <div class="name">${escapeHtml(name)}</div>
+          <div class="word">CANCEL</div>
+          <div class="tagline">Verdict sans appel</div>
+          <button class="reset" id="resetBtn">Juger quelqu'un d'autre</button>
+        </div>
+      `;
+      document.getElementById('resetBtn').addEventListener('click', reset);
+    }
+
+    function reset() {
+      resultArea.innerHTML = '';
+      input.disabled = false;
+      input.value = '';
+      input.focus();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function judge() {
+      const name = input.value.trim();
+      if (!name) return;
+
+      input.disabled = true;
+      showThinking();
+
+      const delay = 1800 + Math.random() * 1400;
+      setTimeout(() => showVerdict(name), delay);
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        judge();
+      }
+    });
+  </script>
+</body>
+</html>
